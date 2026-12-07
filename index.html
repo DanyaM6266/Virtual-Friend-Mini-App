@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Твой виртуальный друг</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    body {
+      margin: 0;
+      padding: 16px 16px 84px 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--tg-theme-bg-color, #17212b);
+      color: var(--tg-theme-text-color, #ffffff);
+    }
+    .hero {
+      background: var(--tg-theme-secondary-bg-color, #232e3c);
+      border-radius: 18px;
+      padding: 16px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    .hero h2 { margin: 0 0 4px 0; font-size: 20px; }
+    .hero p { margin: 0; font-size: 13px; color: var(--tg-theme-hint-color, #8e9ba8); }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--tg-theme-secondary-bg-color, #232e3c);
+      padding: 6px;
+      border-radius: 14px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 8px;
+      font-size: 14px;
+      font-weight: 700;
+      background: transparent;
+      color: var(--tg-theme-hint-color, #8e9ba8);
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .tab-btn.active {
+      background: var(--tg-theme-button-color, #3390ec);
+      color: var(--tg-theme-button-text-color, #ffffff);
+    }
+
+    .option-card {
+      background: var(--tg-theme-secondary-bg-color, #232e3c);
+      border: 2px solid transparent;
+      border-radius: 16px;
+      padding: 15px 16px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .option-card.active {
+      border-color: #2ecc71;
+      background: rgba(46, 204, 113, 0.12);
+    }
+    .opt-left { display: flex; flex-direction: column; gap: 4px; }
+    .opt-name { font-size: 17px; font-weight: 700; }
+    .opt-desc { font-size: 13px; color: var(--tg-theme-hint-color, #8e9ba8); }
+    .opt-limit {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #2ecc71;
+    }
+    .opt-check { font-size: 20px; opacity: 0.25; }
+    .option-card.active .opt-check { opacity: 1; }
+
+    .limit-box {
+      background: var(--tg-theme-secondary-bg-color, #232e3c);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+    .limit-mode { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+    .limit-timer {
+      font-size: 22px;
+      font-weight: 800;
+      color: #f1c40f;
+      margin: 10px 0;
+    }
+    .limit-timer.inf { color: #2ecc71; }
+    .limit-rules {
+      background: var(--tg-theme-secondary-bg-color, #232e3c);
+      border-radius: 16px;
+      padding: 14px 16px;
+      font-size: 14px;
+    }
+    .rule-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+    }
+    .rule-row:last-child { border-bottom: none; }
+
+    .save-btn {
+      position: fixed;
+      bottom: 14px;
+      left: 16px;
+      right: 16px;
+      padding: 15px;
+      border: none;
+      border-radius: 14px;
+      background-color: var(--tg-theme-button-color, #3390ec);
+      color: var(--tg-theme-button-text-color, #ffffff);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="hero">
+    <h2>🤖 Твой виртуальный друг</h2>
+    <p>Настройка интеллекта и контроль срока действия</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" id="tabBtn-intel" onclick="switchTab('intel')">Выбрать интеллект ✅</button>
+    <button class="tab-btn" id="tabBtn-limits" onclick="switchTab('limits')">Ограничения ⚠️</button>
+  </div>
+
+  <div id="tab-intel">
+    <div class="option-card" id="opt-normal" onclick="selectMode('normal')">
+      <div class="opt-left">
+        <div class="opt-name">Обычный 👍</div>
+        <div class="opt-desc">Лёгкое дружеское общение на любые темы</div>
+        <div class="opt-limit">Срок: ♾️ Бесконечно</div>
+      </div>
+      <div class="opt-check">✅</div>
+    </div>
+
+    <div class="option-card" id="opt-smart" onclick="selectMode('smart')">
+      <div class="opt-left">
+        <div class="opt-name">Умный 🤗</div>
+        <div class="opt-desc">Подробные советы, идеи и поддержка</div>
+        <div class="opt-limit">Срок: ⏳ 1 год (365 дней)</div>
+      </div>
+      <div class="opt-check">✅</div>
+    </div>
+
+    <div class="option-card" id="opt-expert" onclick="selectMode('expert')">
+      <div class="opt-left">
+        <div class="opt-name">Эксперт 👔</div>
+        <div class="opt-desc">Глубокий анализ и профессиональные ответы</div>
+        <div class="opt-limit">Срок: ⏳ 6 месяцев (180 дней)</div>
+      </div>
+      <div class="opt-check">✅</div>
+    </div>
+  </div>
+
+  <div id="tab-limits" style="display:none;">
+    <div class="limit-box">
+      <div style="font-size:13px; color:#8e9ba8;">Текущий активный режим:</div>
+      <div class="limit-mode" id="curModeTitle">Обычный 👍</div>
+      <div style="font-size:13px; color:#8e9ba8;">До окончания режима осталось:</div>
+      <div class="limit-timer inf" id="countdownText">♾️ Бесконечно</div>
+      <div style="font-size:12px; color:#8e9ba8;" id="expireDateText">Ограничений по времени нет</div>
+    </div>
+
+    <div class="limit-rules">
+      <div style="font-weight:700; margin-bottom:6px;">📋 Лимиты режимов:</div>
+      <div class="rule-row"><span>Обычный 👍</span><b>Бесконечно</b></div>
+      <div class="rule-row"><span>Умный 🤗</span><b>1 год (365 дн.)</b></div>
+      <div class="rule-row"><span>Эксперт 👔</span><b>6 месяцев (180 дн.)</b></div>
+    </div>
+  </div>
+
+  <button class="save-btn" onclick="applyMode()">✅ Применить режим</button>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.ready();
+    tg.expand();
+
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    const DURATIONS = {
+      normal: 0,
+      smart: 365 * DAY_MS,
+      expert: 180 * DAY_MS
+    };
+    const NAMES = {
+      normal: "Обычный 👍",
+      smart: "Умный 🤗",
+      expert: "Эксперт 👔"
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    let current = params.get("mode") || localStorage.getItem("friend_mode") || "normal";
+    let expFromUrl = Number(params.get("exp") || 0);
+
+    function getExpiry(mode) {
+      if (mode === "normal") return 0;
+      if (expFromUrl > 0) {
+        localStorage.setItem("friend_exp_" + mode, String(expFromUrl));
+        return expFromUrl;
+      }
+      let saved = Number(localStorage.getItem("friend_exp_" + mode) || 0);
+      if (!saved || saved <= Date.now()) {
+        saved = Date.now() + DURATIONS[mode];
+        localStorage.setItem("friend_exp_" + mode, String(saved));
+      }
+      return saved;
+    }
+
+    function switchTab(tab) {
+      document.getElementById("tab-intel").style.display = tab === "intel" ? "block" : "none";
+      document.getElementById("tab-limits").style.display = tab === "limits" ? "block" : "none";
+      document.getElementById("tabBtn-intel").classList.toggle("active", tab === "intel");
+      document.getElementById("tabBtn-limits").classList.toggle("active", tab === "limits");
+      updateLimitView();
+    }
+
+    function selectMode(mode) {
+      current = mode;
+      expFromUrl = 0;
+      localStorage.setItem("friend_mode", mode);
+      document.querySelectorAll(".option-card").forEach(el => el.classList.remove("active"));
+      const activeEl = document.getElementById("opt-" + mode);
+      if (activeEl) activeEl.classList.add("active");
+      updateLimitView();
+    }
+
+    function updateLimitView() {
+      document.getElementById("curModeTitle").innerText = NAMES[current] || NAMES.normal;
+      const timerEl = document.getElementById("countdownText");
+      const dateEl = document.getElementById("expireDateText");
+
+      if (current === "normal") {
+        timerEl.className = "limit-timer inf";
+        timerEl.innerText = "♾️ Бесконечно";
+        dateEl.innerText = "Ограничений по времени нет";
+        return;
+      }
+
+      const exp = getExpiry(current);
+      const diff = exp - Date.now();
+      timerEl.className = "limit-timer";
+
+      if (diff <= 0) {
+        timerEl.innerText = "⌛ Срок истёк";
+        dateEl.innerText = "Режим автоматически вернётся на Обычный 👍";
+        return;
+      }
+
+      const days = Math.floor(diff / DAY_MS);
+      const hours = Math.floor((diff % DAY_MS) / (60 * 60 * 1000));
+      const mins = Math.floor((diff % (60 * 60 * 1000)) / (60 * 1000));
+      timerEl.innerText = `${days} дн. ${hours} ч. ${mins} мин.`;
+      dateEl.innerText = "Действует до: " + new Date(exp).toLocaleDateString("ru-RU");
+    }
+
+    selectMode(current);
+    setInterval(updateLimitView, 30000);
+
+    function applyMode() {
+      const exp = current === "normal" ? 0 : getExpiry(current);
+      tg.sendData(JSON.stringify({ mode: current, exp: exp }));
+    }
+  </script>
+</body>
+</html>
